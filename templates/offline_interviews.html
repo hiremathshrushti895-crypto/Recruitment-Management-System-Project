@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>offline_interviews</title>
+    <style>
+    /* ===== PAGE ===== */
+    body {
+        margin: 0;
+        padding: 50px 20px;
+        font-family: Arial, Helvetica, sans-serif;
+        background: #f4f7fb;
+        color: #1f2937;
+    }
+
+    /* ===== HEADING ===== */
+    h2 {
+        max-width: 500px;
+        margin: 0 auto 30px;
+        text-align: center;
+        color: #1e3a8a;
+        font-size: 30px;
+        font-weight: 700;
+    }
+
+    /* ===== FORM CARD ===== */
+    form {
+        max-width: 500px;
+        margin: 0 auto;
+        padding: 35px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.07);
+        box-sizing: border-box;
+    }
+
+    /* ===== LABELS ===== */
+    label {
+        display: block;
+        margin-bottom: 8px;
+        color: #374151;
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+    /* ===== INPUTS ===== */
+    input[type="date"],
+    input[type="time"] {
+        width: 100%;
+        padding: 12px 14px;
+        margin-bottom: 18px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        background: #ffffff;
+        color: #1f2937;
+        font-size: 15px;
+        box-sizing: border-box;
+        outline: none;
+        transition: 0.2s ease;
+    }
+
+    input[type="date"]:focus,
+    input[type="time"]:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    /* ===== SUBMIT BUTTON ===== */
+    button[type="submit"] {
+        width: 100%;
+        margin-top: 5px;
+        padding: 13px;
+        border: none;
+        border-radius: 8px;
+        background: #2563eb;
+        color: #ffffff;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s ease;
+    }
+
+    button[type="submit"]:hover {
+        background: #1d4ed8;
+        transform: translateY(-1px);
+        box-shadow: 0 5px 12px rgba(37, 99, 235, 0.2);
+    }
+
+    button[type="submit"]:active {
+        transform: translateY(0);
+    }
+
+    /* ===== MOBILE RESPONSIVE ===== */
+    @media (max-width: 600px) {
+
+        body {
+            padding: 30px 15px;
+        }
+
+        h2 {
+            font-size: 25px;
+        }
+
+        form {
+            padding: 25px 20px;
+        }
+
+        input[type="date"],
+        input[type="time"] {
+            font-size: 14px;
+        }
+    }
+    </style>
+</head>
+<body>
+    
+</body>
+</html>
+<h2>Offline Interview Details</h2>
+
+
+<form method="POST">
+
+
+<label>Interview Date</label>
+
+<input type="date" name="date">
+
+
+<br>
+
+
+<label>Interview Time</label>
+
+<input type="time" name="time">
+
+
+<br>
+
+
+<button type="submit">
+Send Invitation
+</button>
+
+
+</form>

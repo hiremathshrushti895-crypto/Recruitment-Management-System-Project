@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Candidate Profile</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+    /* ===== PAGE BACKGROUND ===== */
+    body {
+        background: #f4f7fb !important;
+        font-family: Arial, Helvetica, sans-serif;
+        color: #1f2937;
+    }
+
+    /* ===== MAIN CONTAINER ===== */
+    .container {
+        max-width: 850px;
+        padding-bottom: 50px;
+    }
+
+    /* ===== PAGE TITLE ===== */
+    .container > h2 {
+        text-align: center;
+        color: #1e3a8a;
+        font-size: 32px;
+        font-weight: 700;
+        margin-bottom: 30px !important;
+    }
+
+    /* ===== SUCCESS MESSAGE ===== */
+    .alert-success {
+        border-radius: 10px;
+        border: none;
+        background: #ecfdf5;
+        color: #047857;
+        padding: 14px 18px;
+        font-weight: 500;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
+    }
+
+    /* ===== FORM CARDS ===== */
+    .card {
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 14px !important;
+        background: #ffffff;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        transition: 0.2s ease;
+    }
+
+    .card:hover {
+        box-shadow: 0 7px 22px rgba(0, 0, 0, 0.07);
+    }
+
+    /* ===== SECTION HEADINGS ===== */
+    .card h4 {
+        color: #1e3a8a;
+        font-size: 20px;
+        font-weight: 650;
+        margin-bottom: 22px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    /* ===== LABELS ===== */
+    .form-label,
+    label {
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 7px;
+    }
+
+    /* ===== INPUTS & TEXTAREAS ===== */
+    .form-control {
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        padding: 11px 13px;
+        font-size: 15px;
+        color: #1f2937;
+        transition: 0.2s ease;
+    }
+
+    .form-control:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    /* ===== READONLY EMAIL ===== */
+    input[readonly] {
+        background-color: #f3f4f6 !important;
+        color: #6b7280;
+        cursor: not-allowed;
+    }
+
+    /* ===== TEXTAREAS ===== */
+    textarea.form-control {
+        min-height: 110px;
+        resize: vertical;
+    }
+
+    /* ===== FILE UPLOAD ===== */
+    input[type="file"] {
+        padding: 10px;
+        background: #f9fafb;
+        cursor: pointer;
+    }
+
+    input[type="file"]::file-selector-button {
+        margin-right: 12px;
+        padding: 8px 14px;
+        border: none;
+        border-radius: 6px;
+        background: #e5e7eb;
+        color: #374151;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    input[type="file"]::file-selector-button:hover {
+        background: #d1d5db;
+    }
+
+    /* ===== HELPER TEXT ===== */
+    small.text-muted {
+        display: block;
+        margin-top: 8px;
+        color: #6b7280 !important;
+        font-size: 13px;
+    }
+
+    /* ===== CURRENT RESUME ===== */
+    .card p {
+        color: #4b5563;
+    }
+
+    .card p a {
+        color: #2563eb;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .card p a:hover {
+        text-decoration: underline;
+    }
+
+    /* ===== SAVE PROFILE BUTTON ===== */
+    .btn-primary {
+        display: block;
+        width: 180px;
+        margin: 10px auto 0;
+        padding: 12px 20px;
+        background: #2563eb;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        transition: 0.2s ease;
+    }
+
+    .btn-primary:hover {
+        background: #1d4ed8;
+        transform: translateY(-1px);
+        box-shadow: 0 5px 12px rgba(37, 99, 235, 0.2);
+    }
+
+    .btn-primary:active {
+        transform: translateY(0);
+    }
+
+    /* ===== MOBILE RESPONSIVE ===== */
+    @media (max-width: 768px) {
+
+        .container {
+            margin-top: 25px !important;
+            padding-left: 15px;
+            padding-right: 15px;
+        }
+
+        .container > h2 {
+            font-size: 27px;
+        }
+
+        .card {
+            padding: 20px !important;
+        }
+
+        .card h4 {
+            font-size: 18px;
+        }
+
+        .btn-primary {
+            width: 100%;
+        }
+    }
+</style>
+
+</head>
+
+
+<body class="bg-light">
+
+
+<div class="container mt-5">
+    <h2 class="mb-4">Candidate Profile</h2>
+
+    {% if message %}
+
+    <div class="alert alert-success">{{message}}</div>
+
+        {% endif %}
+
+       <form action="{{url_for('my_candidate_profile') }}" method="POST" enctype="multipart/form-data">
+            
+            <input type="hidden" name="job_id" value="{{ job_id }}">
+
+            <!-- Personal Information -->
+
+            <div class="card p-4 mb-4">
+
+                <h4>Personal Information</h4>
+
+                <div class="mb-3">
+
+                    <label>Full Name</label>
+
+                    <input type="text" class="form-control" name="name" value="{{user.name or ''}}">
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label>Email</label>
+
+                    <input type="email" class="form-control" value="{{user.email}}" readonly>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label>Phone</label>
+
+                    <input type="text" class="form-control" name="phone" value="{{user.phone or ''}}">
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label>Date of Birth</label>
+
+                    <input type="text" class="form-control" name="dob" value="{{user.dob or ''}}">
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label>Gender</label>
+
+                    <input type="text" class="form-control" name="gender" value="{{user.gender or ''}}">
+
+                </div>
+
+            </div>
+
+                     <!-- Address -->
+
+            <div class="card p-4 mb-4">
+
+                <h4>Address</h4>
+
+                <div class="mb-3">
+                    <label>Address</label>
+
+                    <input type="text" class="form-control" name="address" value="{{user.address or ''}}">
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label>City</label>
+        
+                    <input type="text" class="form-control" name="city" value="{{user.city or ''}}">
+
+                </div>
+
+                <div class="mb-3">
+        
+                    <label>State</label>
+
+                    <input type="text" class="form-control" name="state" value="{{user.state or ''}}">
+
+                </div>
+
+                <div class="mb-3">
+
+                   <label>Country</label>
+
+                    <input type="text" class="form-control" name="country" value="{{user.country or ''}}">
+
+                </div>
+
+            </div>
+
+            <!-- Education -->
+
+            <div class="card p-4 mb-4">
+                
+                <h4>Education</h4>
+                
+                <div class="mb-3">
+                    
+                    <label>Qualification</label>
+                    
+                    <input type="text" class="form-control" name="qualification" value="{{user.qualification or ''}}">
+                </div>
+
+                <div class="mb-3">
+
+                    <label>College</label>
+
+                    <input type="text" class="form-control" name="college" value="{{user.college or ''}}">
+
+                </div>
+
+            </div>
+
+            <!-- Skills -->
+
+            <div class="card p-4 mb-4">
+                
+                <h4>Skills & Experience</h4>
+                
+                <div class="mb-3">
+                    
+                    <label>Skills</label>
+                    
+                    <textarea class="form-control" name="skills">{{user.skills or ''}}</textarea>
+                </div>
+                
+                <div class="mb-3">
+                    
+                    <label>Experience</label>
+                    
+                    <textarea class="form-control" name="experience">{{user.experience or ''}}</textarea>
+                </div>
+            </div>
+
+            <!-- Professional Links -->
+
+            <div class="card p-4 mb-4">
+
+                <h4>Professional Links</h4>
+
+                <div class="mb-3">
+        
+                    <label>LinkedIn</label>
+        
+                    <input type="text" class="form-control" name="linkedin" value="{{user.linkedin or ''}}">
+    
+                </div>
+
+                <div class="mb-3">
+
+                    <label>GitHub</label>
+
+                    <input type="text" class="form-control" name="github" value="{{user.github or ''}}">
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label>Portfolio</label>
+
+                    <input type="text" class="form-control" name="portfolio" value="{{user.portfolio or ''}}">
+
+                </div>
+
+                <!-- Resume Upload -->
+
+                <div class="card p-4 mb-4">
+
+                    <h4>Resume</h4>
+
+                    {% if user.resume %}
+
+                    <p>Current Resume:
+                        <a href="/static/uploads/{{user.resume}}" target="_blank">View Resume</a>
+                    </p>
+
+                    {% endif %}
+
+                    <input type="file" accept=".pdf" class="form-control" name="resume" required>
+                    <small class="text-muted">Only PDF resumes are accepted for ATS analysis.</small>
+
+                </div>
+
+            </div>
+
+            <!-- About -->
+
+            <div class="card p-4 mb-4">
+                
+                <h4>About Yourself</h4>
+
+                <textarea class="form-control" name="about">{{user.about or ''}}</textarea>
+
+            </div>
+
+            {% if not recruiter_view|default(false) %}
+            <button type="submit" class="btn btn-primary"> 
+                Save Profile
+            </button>
+            {% endif %}
+       
+        </form>
+
+    </div>
+
+</div>
+</body>
+
+</html>

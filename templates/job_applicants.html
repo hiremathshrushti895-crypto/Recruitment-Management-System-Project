@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Job Applicants</title>
+    <style>
+    /* ===== PAGE ===== */
+    body {
+        margin: 0;
+        padding: 40px 25px;
+        font-family: Arial, Helvetica, sans-serif;
+        background: #f4f7fb;
+        color: #1f2937;
+    }
+
+    /* ===== PAGE HEADING ===== */
+    h2 {
+        text-align: center;
+        color: #1e3a8a;
+        font-size: 30px;
+        font-weight: 700;
+        margin-bottom: 25px;
+    }
+
+    /* ===== HORIZONTAL LINE ===== */
+    hr {
+        border: none;
+        height: 1px;
+        background: #dbe2ea;
+        margin: 0 auto 30px;
+        max-width: 1200px;
+    }
+
+    /* ===== TABLE ===== */
+    table {
+        width: 100%;
+        max-width: 1250px;
+        margin: 0 auto;
+        border-collapse: separate;
+        border-spacing: 0;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 5px 18px rgba(0, 0, 0, 0.06);
+    }
+
+    /* ===== TABLE HEADER ===== */
+    th {
+        background: #1e3a8a;
+        color: #ffffff;
+        padding: 15px 12px;
+        font-size: 14px;
+        font-weight: 600;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    /* ===== TABLE CELLS ===== */
+    td {
+        padding: 15px 12px;
+        text-align: center;
+        font-size: 14px;
+        border-bottom: 1px solid #e5e7eb;
+        color: #374151;
+        vertical-align: middle;
+    }
+
+    /* ===== LAST ROW ===== */
+    tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* ===== ROW HOVER ===== */
+    tr:not(:first-child):hover {
+        background: #f8fafc;
+    }
+
+    /* ===== CANDIDATE NAME ===== */
+    td:first-child {
+        font-weight: 600;
+        color: #1f2937;
+    }
+
+    /* ===== PROFILE LINK ===== */
+    td a[href*="candidate_profile"] {
+        color: #2563eb;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    td a[href*="candidate_profile"]:hover {
+        text-decoration: underline;
+    }
+
+    /* ===== TEST & ATS SCORE ===== */
+    td:nth-child(3),
+    td:nth-child(4) {
+        font-weight: 600;
+    }
+
+    /* ===== STATUS ===== */
+    td:nth-child(5) {
+        font-weight: 600;
+    }
+
+    /* ===== ALL BUTTONS ===== */
+    button,
+    .btn {
+        display: inline-block;
+        padding: 8px 13px;
+        border: none;
+        border-radius: 7px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: 0.2s ease;
+        white-space: nowrap;
+    }
+
+    /* ===== CALL BUTTON ===== */
+    a[href*="call_interview"] button {
+        background: #2563eb;
+        color: #ffffff;
+    }
+
+    a[href*="call_interview"] button:hover {
+        background: #1d4ed8;
+        transform: translateY(-1px);
+    }
+
+    /* ===== OFFLINE BUTTON ===== */
+    a[href*="offline_interview"] button {
+        background: #7c3aed;
+        color: #ffffff;
+    }
+
+    a[href*="offline_interview"] button:hover {
+        background: #6d28d9;
+        transform: translateY(-1px);
+    }
+
+    /* ===== REJECT BUTTON ===== */
+    .btn-danger {
+        background: #dc2626 !important;
+        color: #ffffff !important;
+    }
+
+    .btn-danger:hover {
+        background: #b91c1c !important;
+        transform: translateY(-1px);
+    }
+
+    /* ===== SHORTLIST BUTTON ===== */
+    .btn-primary {
+        background: #2563eb !important;
+        color: #ffffff !important;
+    }
+
+    .btn-primary:hover {
+        background: #1d4ed8 !important;
+        transform: translateY(-1px);
+    }
+
+    /* ===== SELECT CANDIDATE BUTTON ===== */
+    .btn-success {
+        background: #16a34a !important;
+        color: #ffffff !important;
+    }
+
+    .btn-success:hover {
+        background: #15803d !important;
+        transform: translateY(-1px);
+    }
+
+    /* ===== BUTTON PRESS EFFECT ===== */
+    button:active,
+    .btn:active {
+        transform: translateY(0);
+    }
+
+    /* ===== MOBILE / SMALL SCREEN ===== */
+    @media (max-width: 1100px) {
+
+        body {
+            padding: 30px 15px;
+        }
+
+        table {
+            display: block;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        th,
+        td {
+            padding: 12px 10px;
+        }
+
+        h2 {
+            font-size: 25px;
+        }
+    }
+</style>
+</head>
+<body>
+
+<h2>{{ job.title }} - Applicants</h2>
+
+<hr>
+
+<table border="1" cellpadding="10">
+
+<tr>
+    <th>Candidate</th>
+    <th>Profile</th>
+    <th>Test Score</th>
+    <th>ATS Score</th>
+    <th>Status</th>
+    <th>Call Interview</th>
+    <th>Offline Interview</th>
+</tr>
+
+{% for application in applications %}
+
+{% set candidate = User.query.get(application.user_id) %}
+
+<tr>
+
+    <td>{{ candidate.name }}</td>
+
+    <td>
+        <a href="/candidate_profile/{{ candidate.id }}">
+            View Profile
+        </a>
+    </td>
+
+    <td>{{ application.test_score }}</td>
+
+    <td>{{ application.ats_score }}</td>
+
+    <td>{{ application.status }}</td>
+
+    <td>
+
+        <a href="/call_interview/{{ application.id }}">
+            <button>
+                📞 Call
+            </button>
+        </a>
+
+    </td>
+
+    <td>
+
+        <a href="/offline_interview/{{ application.id }}">
+            <button>
+                🏢 Offline
+            </button>
+        </a>
+
+    </td>
+
+    <td>
+        <a href="{{ url_for('reject_application', application_id=application.id) }}"
+        onclick="return confirm('Are you sure you want to reject this candidate?')"
+        class="btn btn-danger">
+        Reject
+        </a>
+    </td>
+
+    <td>
+        <a href="{{ url_for('shortlist_application', application_id=application.id) }}"
+        class="btn btn-primary">Shortlist
+        </a>
+    </td>
+
+   <td>
+        <a href="{{ url_for('select_candidate', application_id=application.id) }}"
+        class="btn btn-success">Select Candidate</a>
+   </td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+</body>
+</html>

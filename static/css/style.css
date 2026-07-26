@@ -1,0 +1,10 @@
+body {
+    font-family: Arial;
+    background: #f4f6f9;
+}
+
+#timer {
+    color: red;
+    font-weight: bold;
+    font-size: 20px;
+}

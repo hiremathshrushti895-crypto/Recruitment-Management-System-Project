@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Notifications</title>
+    <style>
+    /* ===== PAGE ===== */
+    body {
+        margin: 0;
+        padding: 45px 20px;
+        font-family: Arial, Helvetica, sans-serif;
+        background: #f4f7fb;
+        color: #1f2937;
+    }
+
+    /* ===== MAIN HEADING ===== */
+    h2 {
+        text-align: center;
+        color: #1e3a8a;
+        font-size: 30px;
+        margin-bottom: 25px;
+    }
+
+    /* ===== HORIZONTAL LINE ===== */
+    hr {
+        border: none;
+        height: 1px;
+        background: #dbe2ea;
+        max-width: 850px;
+        margin: 0 auto 30px;
+    }
+
+    /* ===== NOTIFICATION CARD ===== */
+    div[style*="border:1px solid gray"] {
+        max-width: 750px;
+        margin: 0 auto 20px !important;
+        padding: 25px !important;
+        background: #ffffff;
+        border: 1px solid #e1e7ef !important;
+        border-left: 5px solid #2563eb !important;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+        box-sizing: border-box;
+        transition: 0.2s ease;
+    }
+
+    /* ===== CARD HOVER ===== */
+    div[style*="border:1px solid gray"]:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 7px 20px rgba(0, 0, 0, 0.09);
+    }
+
+    /* ===== INTERVIEW TYPE ===== */
+    div[style*="border:1px solid gray"] h3 {
+        margin-top: 0;
+        margin-bottom: 20px;
+        color: #1e3a8a;
+        font-size: 21px;
+    }
+
+    /* ===== NOTIFICATION DETAILS ===== */
+    div[style*="border:1px solid gray"] p {
+        margin: 12px 0;
+        line-height: 1.6;
+        color: #4b5563;
+        font-size: 15px;
+    }
+
+    /* ===== BOLD LABELS ===== */
+    div[style*="border:1px solid gray"] p b {
+        color: #1f2937;
+    }
+
+    /* ===== MESSAGE ===== */
+    div[style*="border:1px solid gray"] p:last-child {
+        margin-top: 20px;
+        padding: 15px;
+        background: #eff6ff;
+        border-radius: 8px;
+        color: #1e40af;
+        border: 1px solid #dbeafe;
+    }
+
+    /* ===== NO NOTIFICATIONS ===== */
+    body > h3 {
+        max-width: 500px;
+        margin: 40px auto;
+        padding: 25px;
+        text-align: center;
+        background: #ffffff;
+        color: #6b7280;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    /* ===== BACK LINK ===== */
+    a[href="/candidate_dashboard"] {
+        display: block;
+        width: fit-content;
+        margin: 30px auto 0;
+        padding: 11px 25px;
+        background: #6b7280;
+        color: #ffffff;
+        text-decoration: none;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        transition: 0.2s ease;
+    }
+
+    a[href="/candidate_dashboard"]:hover {
+        background: #4b5563;
+        transform: translateY(-1px);
+    }
+
+    /* ===== MOBILE RESPONSIVE ===== */
+    @media (max-width: 600px) {
+
+        body {
+            padding: 30px 15px;
+        }
+
+        h2 {
+            font-size: 25px;
+        }
+
+        div[style*="border:1px solid gray"] {
+            padding: 20px !important;
+        }
+
+        div[style*="border:1px solid gray"] h3 {
+            font-size: 19px;
+        }
+
+        div[style*="border:1px solid gray"] p {
+            font-size: 14px;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<h2>🔔 Candidate Notifications</h2>
+
+<hr>
+
+{% if applications %}
+
+    {% for application in applications %}
+
+        {% if application.interview_type %}
+
+            <div style="border:1px solid gray;padding:20px;margin-bottom:20px;">
+
+                <h3>{{ application.interview_type }}</h3>
+
+                <p><b>Date :</b> {{ application.interview_date }}</p>
+
+                <p><b>Time :</b> {{ application.interview_time }}</p>
+
+                {% if application.interview_type=="Offline Interview" %}
+
+                    <p><b>Location :</b>
+                        {{ application.interview_location }}
+                    </p>
+
+                {% endif %}
+
+                <p><b>Contact Number :</b>
+                    {{ application.contact_number }}
+                </p>
+
+                <p>
+                    {{ application.interview_message }}
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    {% endfor %}
+
+{% else %}
+
+<h3>No Notifications</h3>
+
+{% endif %}
+
+<a href="/candidate_dashboard">
+Back
+</a>
+
+</body>
+</html>

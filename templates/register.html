@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Register</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background:linear-gradient(135deg,#4f46e5,#06b6d4);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            width: 380px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #218838;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .footer a {
+            color: #007bff;
+            text-decoration: none;
+        }
+
+        .rule-box {
+            background: #fff3cd;
+            color: #856404;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .show-password {
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .show-password input {
+            width: auto;
+            margin-right: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="card">
+
+    <h2>Create Account</h2>
+
+    <div class="rule-box">
+        Password must be at least <b>7 characters</b>,
+        contain <b>2 digits</b> and
+        <b>1 special symbol</b>.
+    </div>
+
+    {% if error %}
+        <div class="error">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    <form method="POST">
+
+        <label>Name</label>
+        <input type="text" name="name" placeholder="Enter Name" required>
+
+        <label>Email</label>
+        <input type="email" name="email" placeholder="Enter Email" required>
+
+        <label>Password</label>
+        <input type="password"
+               id="password"
+               name="password"
+               placeholder="Enter Password"
+               required>
+
+        <div class="show-password">
+            <input type="checkbox" onclick="togglePassword()">
+            Show Password
+        </div>
+
+        <label>Role</label>
+        <select name="role" required>
+            <option value="Candidate">Candidate</option>
+            <option value="Recruiter">Recruiter</option>
+        </select>
+
+        <button type="submit">
+            Create Account
+        </button>
+
+    </form>
+
+    <div class="footer">
+        Already have an account?
+        <a href="/login">Login</a>
+    </div>
+
+</div>
+
+<script>
+function togglePassword() {
+    let pw = document.getElementById("password");
+
+    if (pw.type === "password") {
+        pw.type = "text";
+    } else {
+        pw.type = "password";
+    }
+}
+</script>
+
+</body>
+</html>

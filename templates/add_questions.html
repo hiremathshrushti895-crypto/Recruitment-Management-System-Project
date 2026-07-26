@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Questions</title>
+
+    <style>
+        /* ===== PAGE ===== */
+        body {
+            margin: 0;
+            padding: 40px 20px;
+            font-family: Arial, Helvetica, sans-serif;
+            background:linear-gradient(135deg,#4f46e5,#06b6d4);
+            color: #1f2937;
+        }
+
+        /* ===== MAIN HEADING ===== */
+        h2 {
+            text-align: center;
+            color: #1e3a8a;
+            font-size: 30px;
+            margin-bottom: 25px;
+        }
+
+        h3 {
+            text-align: center;
+            color: #374151;
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+
+        /* ===== HORIZONTAL LINES ===== */
+        hr {
+            border: none;
+            height: 1px;
+            background: #dbe2ea;
+            margin: 25px auto;
+            max-width: 650px;
+        }
+
+        /* ===== FORM ===== */
+        form {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+            box-sizing: border-box;
+        }
+
+        /* ===== INPUTS ===== */
+        input[type="text"] {
+            width: 100%;
+            padding: 13px 15px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 15px;
+            box-sizing: border-box;
+            outline: none;
+            transition: 0.2s ease;
+        }
+
+        input[type="text"]:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        input[type="text"]::placeholder {
+            color: #9ca3af;
+        }
+
+        /* ===== SAVE BUTTON ===== */
+        form button {
+            width: 100%;
+            padding: 13px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        form button:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+        }
+
+        /* ===== SUCCESS MESSAGE ===== */
+        h3[style] {
+            max-width: 600px;
+            margin: 25px auto;
+            padding: 15px;
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            border-radius: 8px;
+            color: #047857 !important;
+        }
+
+        /* ===== LINKS / BUTTONS ===== */
+        a {
+            text-decoration: none;
+        }
+
+        a button {
+            padding: 11px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        /* Finish button */
+        a[href*="finish_questions"] button {
+            display: block;
+            margin: 20px auto;
+            background: #16a34a;
+            color: white;
+        }
+
+        a[href*="finish_questions"] button:hover {
+            background: #15803d;
+        }
+
+        /* Exit button */
+        a[href*="recruiter_dashboard"] {
+            display: block;
+            text-align: center;
+        }
+
+        a[href*="recruiter_dashboard"] button {
+            background: #6b7280;
+            color: white;
+        }
+
+        a[href*="recruiter_dashboard"] button:hover {
+            background: #4b5563;
+        }
+
+        /* ===== MOBILE RESPONSIVE ===== */
+        @media (max-width: 600px) {
+
+            body {
+                padding: 25px 15px;
+            }
+
+            h2 {
+                font-size: 24px;
+            }
+
+            form {
+                padding: 20px;
+            }
+
+            input[type="text"] {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<h2>Add Questions for Job Test</h2>
+
+<h3>
+Questions Added: {{ existing_count }} / {{ job.question_limit }}
+</h3>
+
+<hr>
+
+<!-- IF LIMIT NOT REACHED -->
+{% if existing_count < job.question_limit %}
+
+<form method="POST">
+
+    <input type="text" name="question" placeholder="Question" required>
+    <br><br>
+
+    <input type="text" name="option_a" placeholder="Option A" required>
+    <br><br>
+
+    <input type="text" name="option_b" placeholder="Option B" required>
+    <br><br>
+
+    <input type="text" name="option_c" placeholder="Option C" required>
+    <br><br>
+
+    <input type="text" name="option_d" placeholder="Option D" required>
+    <br><br>
+
+    <input type="text" name="correct_answer" placeholder="A / B / C / D" required>
+    <br><br>
+
+    <button type="submit">Save Question</button>
+
+</form>
+
+{% else %}
+
+<!-- WHEN QUESTION LIMIT IS COMPLETED -->
+<h3 style="color: green;">
+    ✔ All questions completed successfully!
+</h3>
+
+<a href="{{ url_for('finish_questions', job_id=job.id) }}">
+    <button>Finish & Return to Job Setup</button>
+</a>
+
+{% endif %}
+
+<hr>
+
+<!-- ALWAYS AVAILABLE EXIT BUTTON -->
+<a href="{{ url_for('recruiter_dashboard') }}">
+    <button type="button">Exit to Dashboard</button>
+</a>
+
+</body>
+</html>

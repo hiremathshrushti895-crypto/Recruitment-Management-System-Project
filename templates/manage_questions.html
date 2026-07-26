@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>manage_questions</title>
+    <style>
+    /* ===== PAGE ===== */
+    body {
+        margin: 0;
+        padding: 45px 20px;
+        font-family: Arial, Helvetica, sans-serif;
+        background: #f4f7fb;
+        color: #1f2937;
+    }
+
+    /* ===== MAIN HEADING ===== */
+    h2 {
+        max-width: 750px;
+        margin: 0 auto 30px;
+        text-align: center;
+        color: #1e3a8a;
+        font-size: 30px;
+        font-weight: 700;
+    }
+
+    /* ===== ADD QUESTION FORM ===== */
+    form {
+        max-width: 650px;
+        margin: 0 auto;
+        padding: 30px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        box-shadow: 0 5px 18px rgba(0, 0, 0, 0.06);
+        box-sizing: border-box;
+    }
+
+    /* ===== INPUTS ===== */
+    form input[type="text"] {
+        width: 100%;
+        padding: 12px 14px;
+        margin-bottom: 12px;
+        box-sizing: border-box;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        outline: none;
+        font-size: 15px;
+        color: #1f2937;
+        background: #ffffff;
+        transition: 0.2s ease;
+    }
+
+    form input[type="text"]:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    form input[type="text"]::placeholder {
+        color: #9ca3af;
+    }
+
+    /* ===== ADD QUESTION BUTTON ===== */
+    form button {
+        width: 100%;
+        padding: 13px;
+        margin-top: 5px;
+        border: none;
+        border-radius: 8px;
+        background: #2563eb;
+        color: #ffffff;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s ease;
+    }
+
+    form button:hover {
+        background: #1d4ed8;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px rgba(37, 99, 235, 0.18);
+    }
+
+    /* ===== HORIZONTAL LINE ===== */
+    hr {
+        max-width: 750px;
+        margin: 35px auto;
+        border: none;
+        height: 1px;
+        background: #dbe2ea;
+    }
+
+    /* ===== EXISTING QUESTIONS HEADING ===== */
+    h3 {
+        max-width: 750px;
+        margin: 0 auto 20px;
+        color: #374151;
+        font-size: 21px;
+    }
+
+    /* ===== QUESTION ROWS ===== */
+    p {
+        max-width: 750px;
+        margin: 0 auto 12px;
+        padding: 18px 20px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
+        box-sizing: border-box;
+        line-height: 1.5;
+    }
+
+    /* ===== QUESTION TEXT ===== */
+    p b {
+        color: #1f2937;
+        font-size: 15px;
+    }
+
+    /* ===== DELETE LINK ===== */
+    p a {
+        float: right;
+        padding: 7px 13px;
+        background: #dc2626;
+        color: #ffffff;
+        border-radius: 6px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        transition: 0.2s ease;
+    }
+
+    p a:hover {
+        background: #b91c1c;
+        transform: translateY(-1px);
+    }
+
+    /* ===== MOBILE RESPONSIVE ===== */
+    @media (max-width: 600px) {
+
+        body {
+            padding: 30px 15px;
+        }
+
+        h2 {
+            font-size: 25px;
+        }
+
+        form {
+            padding: 22px;
+        }
+
+        h3 {
+            font-size: 19px;
+        }
+
+        p {
+            padding: 15px;
+        }
+
+        p a {
+            float: none;
+            display: block;
+            width: fit-content;
+            margin-top: 12px;
+        }
+    }
+</style>
+</head>
+<body>
+    
+</body>
+</html>
+<h2>Manage Questions - {{ job.title }}</h2>
+
+<!-- ADD QUESTION FORM -->
+<form method="POST" action="{{ url_for('add_question', job_id=job.id) }}">
+
+    <input type="text" name="question" placeholder="Question" required><br>
+
+    <input type="text" name="a" placeholder="Option A"><br>
+    <input type="text" name="b" placeholder="Option B"><br>
+    <input type="text" name="c" placeholder="Option C"><br>
+    <input type="text" name="d" placeholder="Option D"><br>
+
+    <input type="text" name="answer" placeholder="Correct Answer (A/B/C/D)"><br>
+
+    <button type="submit">Add Question</button>
+
+</form>
+
+<hr>
+
+<h3>Existing Questions</h3>
+
+{% for q in questions %}
+
+    <p>
+        <b>{{ q.question }}</b>
+
+        <a href="{{ url_for('delete_question', q_id=q.id) }}"
+           onclick="return confirm('Delete this question?')">
+            Delete
+        </a>
+    </p>
+
+{% endfor %}

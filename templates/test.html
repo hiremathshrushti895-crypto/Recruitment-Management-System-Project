@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Online Test</title>
+
+    <style>
+        body{
+            user-select:none;
+            -webkit-user-select:none;
+            -moz-user-select:none;
+            -ms-user-select:none;
+        }
+        #timer{
+            font-weight:bold;
+            color:green;
+            font-size:24px;
+        }
+
+        .warning{
+            color:orange !important;
+        }
+
+        .danger{
+            color:red !important;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink{
+
+            50%{
+                opacity:0;
+            }
+
+        }
+    </style>
+
+</head>
+
+<body>
+
+<h2>Online Test</h2>
+
+<p>Time Limit: {{ job.time_limit }} Minutes</p>
+
+<h3>
+    Time Left:
+    <span id="timer"></span>
+</h3>
+
+<h3>
+    Question:
+    <span id="qCounter"></span>
+</h3>
+
+<div style="width:100%; background:#ddd; border-radius:10px; height:10px;">
+    <div id="progressBar"
+         style="height:10px; width:0%; background:green; border-radius:10px;">
+    </div>
+</div>
+
+<br>
+
+<hr>
+
+{% if questions %}
+
+<form id="quizForm"
+      method="POST"
+      action="{{ url_for('submit_test', job_id=job.id) }}">
+
+    {% for q in questions %}
+
+    <div class="question-box" {% if not loop.first %}style="display:none;"{% endif %}>
+        <p><b>{{ loop.index }}. {{ q.question }}</b></p>
+
+        <input type="radio" name="q{{ q.id }}" value="A" required>
+        {{ q.option_a }}<br>
+
+        <input type="radio" name="q{{ q.id }}" value="B">
+        {{ q.option_b }}<br>
+
+        <input type="radio" name="q{{ q.id }}" value="C">
+        {{ q.option_c }}<br>
+
+        <input type="radio" name="q{{ q.id }}" value="D">
+        {{ q.option_d }}<br><br>
+
+    </div>
+
+    {% endfor %}
+
+    <hr>
+
+    <button type="button" id="prevBtn" onclick="previousQuestion()">
+        Previous
+    </button>
+
+    <button type="button" id="nextBtn" onclick="nextQuestion()">
+        Next
+    </button>
+
+    <button type="submit">
+        Submit Test
+    </button>
+
+</form>
+
+{% else %}
+
+<h3>No Questions Added Yet</h3>
+
+{% endif %}
+
+<!-- ================= TIMER ================= -->
+<script>
+
+function startTimer(duration){
+
+    let timeLeft = duration;
+    let timer = document.getElementById("timer");
+
+    let interval = setInterval(function(){
+
+        let minutes = Math.floor(timeLeft/60);
+        let seconds = timeLeft%60;
+        
+        if(seconds < 10){
+            seconds = "0" + seconds;
+        }
+
+        timer.innerHTML = minutes+"m "+seconds+"s";
+        
+        // Green
+        timer.classList.remove("warning","danger");
+
+         // Orange when <= 2 minutes
+        if(timeLeft <= 120 && timeLeft > 60){
+
+            timer.classList.add("warning");
+
+        }
+
+        // Red blinking when <= 1 minute
+        if(timeLeft <= 60){
+
+            timer.classList.add("danger");
+
+        }
+
+        if(timeLeft<=0){
+            clearInterval(interval);
+            alert("Time is over! Test will be submitted.");
+            document.getElementById("quizForm").submit();
+        }
+
+        timeLeft--;
+
+    },1000);
+}
+
+window.onload=function(){
+    startTimer(parseInt("{{ job.time_limit }}")*60);
+    goFullScreen();
+};
+
+</script>
+
+<!-- ================= FULLSCREEN ================= -->
+<script>
+function goFullScreen(){
+    let elem=document.documentElement;
+    if(elem.requestFullscreen){
+        elem.requestFullscreen();
+    }
+}
+</script>
+
+<!-- ================= TAB SWITCH ================= -->
+<script>
+document.addEventListener("visibilitychange",function(){
+
+    if(document.hidden){
+
+        fetch("/tab_switch",{method:"POST"})
+        .then(res=>res.json())
+        .then(data=>{
+
+            if(data.warning>=3){
+                alert("Test auto submitted.");
+                document.getElementById("quizForm").submit();
+            }
+            else{
+                alert("Warning "+data.warning+" of 3");
+            }
+        });
+    }
+});
+</script>
+
+<!-- ================= RIGHT CLICK ================= -->
+<script>
+document.addEventListener("contextmenu",function(e){
+    e.preventDefault();
+});
+</script>
+
+<!-- ================= COPY PASTE ================= -->
+<script>
+
+function showCopyWarning(){
+
+    fetch("/copy_paste_warning",{method:"POST"})
+    .then(res=>res.json())
+    .then(data=>{
+
+        if(data.warning>=3){
+            alert("Too many violations.\nTest auto submitted.");
+            document.getElementById("quizForm").submit();
+        }
+        else{
+            alert("Copy/Paste is not allowed.\nWarning "+data.warning+" of 3");
+        }
+    });
+}
+
+document.addEventListener("keydown",function(e){
+    if(e.ctrlKey && ["c","v","x","a"].includes(e.key.toLowerCase())){
+        e.preventDefault();
+        showCopyWarning();
+    }
+});
+
+document.addEventListener("copy",function(e){
+    e.preventDefault();
+    showCopyWarning();
+});
+
+document.addEventListener("paste",function(e){
+    e.preventDefault();
+    showCopyWarning();
+});
+
+document.addEventListener("cut",function(e){
+    e.preventDefault();
+    showCopyWarning();
+});
+
+</script>
+
+<!-- ================= DRAG BLOCK ================= -->
+<script>
+document.addEventListener("dragstart",function(e){
+    e.preventDefault();
+});
+</script>
+
+<!-- ================= FULLSCREEN EXIT ================= -->
+<script>
+document.addEventListener("fullscreenchange",function(){
+
+    if(!document.fullscreenElement){
+
+        fetch("/fullscreen_exit",{method:"POST"})
+        .then(res=>res.json())
+        .then(data=>{
+
+            if(data.warning>=3){
+                alert("Too many fullscreen violations.");
+                document.getElementById("quizForm").submit();
+            }
+            else{
+                alert("Fullscreen warning "+data.warning+" of 3");
+            }
+        });
+    }
+});
+</script>
+
+<!-- ================= NAVIGATION (STEP 1) ================= -->
+<script>
+
+let currentQuestion = 0;
+
+const questions = document.querySelectorAll(".question-box");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+
+function showQuestion(index){
+
+    questions.forEach((q,i)=>{
+        q.style.display = (i===index) ? "block" : "none";
+    });
+
+    prevBtn.style.display = (index===0) ? "none" : "inline-block";
+
+    nextBtn.style.display = (index===questions.length-1) ? "none" : "inline-block";
+    
+    // ----------------------------
+    // STEP 3: UPDATE PROGRESS UI
+    // ----------------------------
+
+    let total = questions.length;
+    let current = index + 1;
+
+    // question counter
+    document.getElementById("qCounter").innerText =
+        current + " / " + total;
+
+    // progress percentage
+    let percent = (current / total) * 100;
+
+    document.getElementById("progressBar").style.width =
+        percent + "%";
+}
+
+function nextQuestion(){
+    if(currentQuestion < questions.length-1){
+        currentQuestion++;
+        showQuestion(currentQuestion);
+    }
+}
+
+function previousQuestion(){
+    if(currentQuestion > 0){
+        currentQuestion--;
+        showQuestion(currentQuestion);
+    }
+}
+
+window.addEventListener("load",function(){
+    showQuestion(0);
+});
+
+</script>
+
+<!-- ================= STEP 2: ANSWER MEMORY SYSTEM ================= -->
+<script>
+
+let answers = {};
+
+// store answer when selected
+document.addEventListener("change", function(e){
+
+    if(e.target.type === "radio"){
+        answers[e.target.name] = e.target.value;
+    }
+});
+
+// restore answers
+function restoreAnswers(){
+
+    Object.keys(answers).forEach(function(qName){
+
+        let value = answers[qName];
+
+        let radio = document.querySelector(
+            `input[name="${qName}"][value="${value}"]`
+        );
+
+        if(radio){
+            radio.checked = true;
+        }
+    });
+}
+
+// override showQuestion to include restore
+const originalShowQuestion = showQuestion;
+
+showQuestion = function(index){
+
+    originalShowQuestion(index);
+    restoreAnswers();
+};
+
+</script>
+
+</body>
+</html>

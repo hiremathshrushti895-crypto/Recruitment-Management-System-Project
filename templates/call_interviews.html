@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Call_interview</title>
+    <style>
+    /* ===== PAGE ===== */
+    body {
+        margin: 0;
+        padding: 50px 20px;
+        font-family: Arial, Helvetica, sans-serif;
+        background: linear-gradient(135deg,#4f46e5,#06b6d4);
+        color: #1f2937;
+    }
+
+    /* ===== MAIN HEADING ===== */
+    h2 {
+        text-align: center;
+        color: #1e3a8a;
+        font-size: 30px;
+        margin-bottom: 30px;
+    }
+
+    /* ===== FORM CARD ===== */
+    form {
+        max-width: 500px;
+        margin: 0 auto;
+        background: #ffffff;
+        padding: 35px;
+        border-radius: 14px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        box-sizing: border-box;
+    }
+
+    /* ===== LABELS ===== */
+    label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 15px;
+        font-weight: 600;
+        color: #374151;
+    }
+
+    /* ===== DATE & PHONE INPUT ===== */
+    input[type="date"],
+    input[type="text"] {
+        width: 100%;
+        padding: 12px 14px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        font-size: 15px;
+        box-sizing: border-box;
+        outline: none;
+        background: #ffffff;
+        transition: 0.2s ease;
+    }
+
+    input[type="date"]:focus,
+    input[type="text"]:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    /* ===== TIME SELECT BOXES ===== */
+    .form-control {
+        flex: 1;
+        padding: 12px 10px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        background: #ffffff;
+        color: #374151;
+        font-size: 14px;
+        outline: none;
+        cursor: pointer;
+        transition: 0.2s ease;
+    }
+
+    .form-control:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    /* ===== SUBMIT BUTTON ===== */
+    button[type="submit"] {
+        width: 100%;
+        padding: 13px;
+        margin-top: 5px;
+        background: #2563eb;
+        color: #ffffff;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s ease;
+    }
+
+    button[type="submit"]:hover {
+        background: #1d4ed8;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2);
+    }
+
+    button[type="submit"]:active {
+        transform: translateY(0);
+    }
+
+    /* ===== MOBILE RESPONSIVE ===== */
+    @media (max-width: 600px) {
+
+        body {
+            padding: 30px 15px;
+        }
+
+        h2 {
+            font-size: 25px;
+        }
+
+        form {
+            padding: 25px 20px;
+        }
+
+        div[style*="display: flex"] {
+            max-width: 100% !important;
+        }
+
+        .form-control {
+            padding: 11px 6px;
+            font-size: 13px;
+        }
+    }
+    </style>
+</head>
+<body>
+    <h2>Schedule Call Interview</h2>
+
+<form method="POST">
+
+    <label>Interview Date</label>
+
+    <input type="date" name="date" required>
+
+    <br><br>
+
+    <label>Interview Time</label>
+
+    <div style="display: flex; gap: 10px; max-width: 400px;">
+
+        <!-- Hour -->
+        <select name="hour" class="form-control" required>
+            <option value="">Hour</option>
+
+            {% for h in range(1, 13) %}
+                <option value="{{ h }}">{{ h }}</option>
+            {% endfor %}
+
+        </select>
+
+        <!-- Minute -->
+        <select name="minute" class="form-control" required>
+            <option value="">Minute</option>
+            <option value="00">00</option>
+            <option value="15">15</option>
+            <option value="30">30</option>
+            <option value="45">45</option>
+        </select>
+
+        <!-- AM / PM -->
+        <select name="period" class="form-control" required>
+            <option value="">AM/PM</option>
+            <option value="AM">AM</option>
+            <option value="PM">PM</option>
+        </select>
+
+    </div>
+
+    <br>
+
+    <label>Your Phone Number</label>
+
+    <input type="text" name="phone" required>
+
+    <br><br>
+
+    <button type="submit">
+        Send Interview Details
+    </button>
+
+</form>
+</body>
+</html>
