@@ -150,36 +150,50 @@
 
     {% for application in applications %}
 
-        {% if application.interview_type %}
+        <div style="border:1px solid gray;padding:20px;margin-bottom:20px;">
 
-            <div style="border:1px solid gray;padding:20px;margin-bottom:20px;">
+            <h3>{{ application.job.title }}</h3>
 
-                <h3>{{ application.interview_type }}</h3>
 
-                <p><b>Date :</b> {{ application.interview_date }}</p>
+            <p>
+            <b>Status :</b>
+            {{ application.status }}
+            </p>
 
-                <p><b>Time :</b> {{ application.interview_time }}</p>
 
-                {% if application.interview_type=="Offline Interview" %}
+            {% if application.interview_type %}
 
-                    <p><b>Location :</b>
-                        {{ application.interview_location }}
-                    </p>
+            <p>
+            <b>Interview Type :</b>
+            {{ application.interview_type }}
+            </p>
 
-                {% endif %}
 
-                <p><b>Contact Number :</b>
-                    {{ application.contact_number }}
-                </p>
+            <p>
+            <b>Date :</b>
+            {{ application.interview_date }}
+            </p>
 
-                <p>
-                    {{ application.interview_message }}
-                </p>
 
-            </div>
+            <p>
+            <b>Time :</b>
+            {{ application.interview_time }}
+            </p>
 
-        {% endif %}
 
+            {% endif %}
+
+
+            {% if application.interview_message %}
+
+            <p>
+            {{ application.interview_message }}
+            </p>
+
+            {% endif %}
+
+
+        </div>
     {% endfor %}
 
 {% else %}

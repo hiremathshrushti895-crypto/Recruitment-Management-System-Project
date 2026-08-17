@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Why This Job Matches</title>
+
+    <!-- Bootstrap -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <!-- Job Recommendation CSS -->
+    <link
+        rel="stylesheet"
+        href="{{ url_for(
+            'static',
+            filename='job_recommendation/css/job_recommendation.css'
+        ) }}"
+    >
+
+</head>
+
+
+<body>
+
+<div class="job-recommendation-container">
+
+
+    <!-- =====================================================
+         PAGE HEADER
+         ===================================================== -->
+
+    <div class="job-page-header">
+
+        <h2>Why This Job Matches You</h2>
+
+        <p>
+            Understand how your profile compares with
+            the requirements of this job.
+        </p>
+
+    </div>
+
+
+    {% if job %}
+
+
+    <!-- =====================================================
+         JOB SUMMARY
+         ===================================================== -->
+
+    <div class="job-card">
+
+        <h2>
+            {{ job.title }}
+        </h2>
+
+
+        {% if job.company %}
+
+        <div class="job-company">
+
+            {{ job.company }}
+
+        </div>
+
+        {% endif %}
+
+
+        {% if job.location %}
+
+        <div class="job-location">
+
+            📍 {{ job.location }}
+
+        </div>
+
+        {% endif %}
+
+
+        <!-- =================================================
+             MATCH SCORE
+             ================================================= -->
+
+        <div class="match-score-box">
+
+            <div class="match-score-label">
+
+                Overall Match Score
+
+            </div>
+
+
+            <div class="match-score">
+
+                {{ "%.2f"|format(match_score|float) }}%
+
+            </div>
+
+
+            {% if match_score|float >= 80 %}
+
+            <p class="match-message">
+
+                Excellent match! Your profile strongly
+                matches the requirements of this job.
+
+            </p>
+
+            {% elif match_score|float >= 60 %}
+
+            <p class="match-message">
+
+                Good match! You have many of the skills
+                required for this job.
+
+            </p>
+
+            {% elif match_score|float >= 40 %}
+
+            <p class="match-message">
+
+                Moderate match. You meet some requirements,
+                but there are skills you may need to improve.
+
+            </p>
+
+            {% else %}
+
+            <p class="match-message">
+
+                Low match. Consider developing the missing
+                skills before applying.
+
+            </p>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- =================================================
+             EXPLANATION
+             ================================================= -->
+
+        <div class="job-detail-section">
+
+            <h4>
+                Why This Job Matches
+            </h4>
+
+
+            {% if explanation %}
+
+            <p class="job-description-full">
+
+                {{ explanation }}
+
+            </p>
+
+            {% else %}
+
+            <p class="job-description-full">
+
+                Your profile was compared with the skills
+                and requirements of this job.
+
+            </p>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- =================================================
+             MATCHED SKILLS
+             ================================================= -->
+
+        <div class="job-detail-section">
+
+            <h4>
+                ✓ Skills You Have
+            </h4>
+
+
+            {% if matched_skills %}
+
+            <div class="job-skills">
+
+                {% for skill in matched_skills %}
+
+                <span class="skill-badge matched-skill">
+
+                    ✓ {{ skill }}
+
+                </span>
+
+                {% endfor %}
+
+            </div>
+
+
+            {% else %}
+
+            <p class="job-description">
+
+                No matching skills were detected.
+
+            </p>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- =================================================
+             MISSING SKILLS
+             ================================================= -->
+
+        <div class="job-detail-section">
+
+            <h4>
+                Skills You May Need
+            </h4>
+
+
+            {% if missing_skills %}
+
+            <div class="job-skills">
+
+                {% for skill in missing_skills %}
+
+                <span class="skill-badge missing-skill">
+
+                    {{ skill }}
+
+                </span>
+
+                {% endfor %}
+
+            </div>
+
+
+            {% else %}
+
+            <p class="job-description">
+
+                Great! No major missing skills were detected.
+
+            </p>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- =================================================
+             JOB REQUIREMENTS
+             ================================================= -->
+
+        {% if job.skills %}
+
+        <div class="job-detail-section">
+
+            <h4>
+                Job Requirements
+            </h4>
+
+
+            <div class="job-skills">
+
+                {% for skill in job.skills %}
+
+                <span class="skill-badge">
+
+                    {{ skill }}
+
+                </span>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        {% endif %}
+
+
+        <!-- =================================================
+             RECOMMENDATION
+             ================================================= -->
+
+        <div class="recommendation-box">
+
+            <h4>
+                Recommendation
+            </h4>
+
+
+            {% if match_score|float >= 80 %}
+
+            <p>
+
+                This job is highly suitable for your current
+                profile. You should strongly consider applying.
+
+            </p>
+
+
+            {% elif match_score|float >= 60 %}
+
+            <p>
+
+                This job is a good option for you.
+                Consider improving the missing skills
+                to increase your chances.
+
+            </p>
+
+
+            {% elif match_score|float >= 40 %}
+
+            <p>
+
+                You have some relevant skills, but you may
+                want to improve the missing skills before
+                applying.
+
+            </p>
+
+
+            {% else %}
+
+            <p>
+
+                This job currently has a low match with
+                your profile. Consider exploring other
+                recommendations.
+
+            </p>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- =================================================
+             ACTION BUTTONS
+             ================================================= -->
+
+        <div class="job-action-buttons">
+
+
+            {% if job.url %}
+
+            <a
+                href="{{ job.url }}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="job-btn job-btn-success"
+            >
+                Apply / View Original Job
+            </a>
+
+            {% endif %}
+
+
+            <a
+                href="{{ url_for(
+                    'job_details',
+                    job_index=job_index
+                ) }}"
+                class="job-btn job-btn-primary"
+            >
+                View Job Details
+            </a>
+
+
+            <a
+                href="{{ url_for('recommended_jobs') }}"
+                class="job-btn job-btn-secondary"
+            >
+                Back to Recommendations
+            </a>
+
+        </div>
+
+    </div>
+
+
+    {% else %}
+
+
+    <!-- =====================================================
+         JOB NOT FOUND
+         ===================================================== -->
+
+    <div class="empty-jobs">
+
+        <h4>
+            Job Not Found
+        </h4>
+
+        <p>
+            We could not find the selected job.
+        </p>
+
+
+        <a
+            href="{{ url_for('recommended_jobs') }}"
+            class="job-btn job-btn-primary"
+        >
+            Back to Recommendations
+        </a>
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- =====================================================
+         DASHBOARD
+         ===================================================== -->
+
+    <div class="text-center mt-4">
+
+        <a
+            href="{{ url_for('candidate_dashboard') }}"
+            class="job-btn job-btn-secondary"
+        >
+            Candidate Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     JAVASCRIPT
+     ===================================================== -->
+
+<script
+    src="{{ url_for(
+        'static',
+        filename='job_recommendation/js/job_recommendation.js'
+    ) }}"
+></script>
+
+
+</body>
+
+</html>

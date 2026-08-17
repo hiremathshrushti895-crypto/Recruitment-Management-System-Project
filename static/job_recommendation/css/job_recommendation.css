@@ -1,0 +1,422 @@
+/* =========================================================
+   JOB RECOMMENDATION SYSTEM
+   Common Styles
+   ========================================================= */
+
+body {
+    background: #f4f7fb;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #1f2937;
+    margin: 0;
+}
+
+
+/* =========================================================
+   MAIN CONTAINER
+   ========================================================= */
+
+.job-recommendation-container {
+    max-width: 1100px;
+    margin: 40px auto;
+    padding: 0 20px 50px;
+}
+
+
+/* =========================================================
+   PAGE HEADER
+   ========================================================= */
+
+.job-page-header {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.job-page-header h2 {
+    color: #1e3a8a;
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.job-page-header p {
+    color: #6b7280;
+    font-size: 15px;
+}
+
+
+/* =========================================================
+   SEARCH CARD
+   ========================================================= */
+
+.job-search-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 25px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+}
+
+.job-search-card h4 {
+    color: #1e3a8a;
+    font-size: 20px;
+    font-weight: 650;
+    margin-bottom: 20px;
+}
+
+
+/* =========================================================
+   FORM ELEMENTS
+   ========================================================= */
+
+.job-form-label {
+    display: block;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 7px;
+}
+
+.job-form-control {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    padding: 11px 13px;
+    font-size: 15px;
+    color: #1f2937;
+    background: #ffffff;
+    transition: 0.2s ease;
+}
+
+.job-form-control:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+
+/* =========================================================
+   BUTTONS
+   ========================================================= */
+
+.job-btn {
+    display: inline-block;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 20px;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.job-btn-primary {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+.job-btn-primary:hover {
+    background: #1d4ed8;
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.job-btn-secondary {
+    background: #e5e7eb;
+    color: #374151;
+}
+
+.job-btn-secondary:hover {
+    background: #d1d5db;
+    color: #1f2937;
+}
+
+.job-btn-success {
+    background: #059669;
+    color: #ffffff;
+}
+
+.job-btn-success:hover {
+    background: #047857;
+    color: #ffffff;
+}
+
+
+/* =========================================================
+   JOB CARDS
+   ========================================================= */
+
+.job-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    transition: 0.2s ease;
+}
+
+.job-card:hover {
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08);
+    transform: translateY(-2px);
+}
+
+.job-card h3 {
+    color: #1e3a8a;
+    font-size: 21px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.job-company {
+    color: #374151;
+    font-weight: 600;
+    margin-bottom: 7px;
+}
+
+.job-location {
+    color: #6b7280;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.job-description {
+    color: #4b5563;
+    line-height: 1.6;
+    margin-bottom: 15px;
+}
+
+
+/* =========================================================
+   SKILLS
+   ========================================================= */
+
+.job-skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0 18px;
+}
+
+.skill-badge {
+    display: inline-block;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-radius: 20px;
+    padding: 6px 11px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+
+/* =========================================================
+   MATCH SCORE
+   ========================================================= */
+
+.match-score-box {
+    border-radius: 12px;
+    padding: 16px;
+    margin: 15px 0;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+}
+
+.match-score-label {
+    color: #6b7280;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.match-score {
+    color: #1e3a8a;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+
+/* =========================================================
+   MATCHED / MISSING SKILLS
+   ========================================================= */
+
+.skills-section {
+    margin-top: 20px;
+}
+
+.skills-section h5 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.matched-skill {
+    background: #ecfdf5;
+    color: #047857;
+}
+
+.missing-skill {
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+
+/* =========================================================
+   EXPLANATION CARD
+   ========================================================= */
+
+.explanation-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 25px;
+    margin-top: 25px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+}
+
+.explanation-card h4 {
+    color: #1e3a8a;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 18px;
+}
+
+.explanation-summary {
+    color: #4b5563;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+
+/* =========================================================
+   EXPLANATION LIST
+   ========================================================= */
+
+.explanation-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.explanation-list li {
+    padding: 9px 0;
+    border-bottom: 1px solid #f1f5f9;
+    color: #374151;
+}
+
+.explanation-list li:last-child {
+    border-bottom: none;
+}
+
+
+/* =========================================================
+   EMPTY STATE
+   ========================================================= */
+
+.empty-jobs {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 45px 25px;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+}
+
+.empty-jobs h4 {
+    color: #374151;
+    margin-bottom: 10px;
+}
+
+.empty-jobs p {
+    color: #6b7280;
+}
+
+
+/* =========================================================
+   JOB DETAILS
+   ========================================================= */
+
+.job-detail-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 30px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+}
+
+.job-detail-card h2 {
+    color: #1e3a8a;
+    font-size: 30px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.job-detail-section {
+    margin-top: 25px;
+}
+
+.job-detail-section h4 {
+    color: #1e3a8a;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.job-detail-section p {
+    color: #4b5563;
+    line-height: 1.7;
+}
+
+
+/* =========================================================
+   RECOMMENDATION HEADER
+   ========================================================= */
+
+.recommendation-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.recommendation-header h3 {
+    color: #1e3a8a;
+    margin: 0;
+    font-weight: 700;
+}
+
+
+/* =========================================================
+   RESPONSIVE DESIGN
+   ========================================================= */
+
+@media (max-width: 768px) {
+
+    .job-recommendation-container {
+        margin-top: 25px;
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    .job-page-header h2 {
+        font-size: 27px;
+    }
+
+    .job-search-card,
+    .job-card,
+    .job-detail-card,
+    .explanation-card {
+        padding: 20px;
+    }
+
+    .recommendation-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .job-btn {
+        width: 100%;
+        text-align: center;
+    }
+}

@@ -6,6 +6,12 @@ import os
 import re
 
 from PyPDF2 import PdfReader
+# ---------------- JOB RECOMMENDATION MODULE ----------------
+from job_recommendation.resume_parser import extract_resume_text, extract_candidate_skills
+from job_recommendation.job_matcher import calculate_job_match
+from job_recommendation.job_ranker import rank_jobs
+from job_recommendation.job_explainer import explain_job_match
+from job_recommendation.job_collector import collect_jobs
 
 app = Flask(__name__)
 app.secret_key = "rms_secret_key"
@@ -74,6 +80,7 @@ class Job(db.Model):
     require_profile = db.Column(db.Boolean, default=False)
  
     image = db.Column(db.String(200))
+    recruiter_id = db.Column(db.Integer,db.ForeignKey('user.id'))
     sector = db.Column(db.String(100))
 
     has_test = db.Column(db.Boolean, default=False)
@@ -119,6 +126,8 @@ class Application(db.Model):
     interview_date = db.Column(db.String(50))
     interview_time = db.Column(db.String(50))
     recruiter_phone = db.Column(db.String(20))
+
+    job = db.relationship('Job', backref='applications')
 
 class ProctoringLog(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -279,22 +288,39 @@ def logout():
 # ---------------- DASHBOARDS ----------------
 @app.route('/recruiter_dashboard')
 def recruiter_dashboard():
+
     if session.get('role') != 'Recruiter':
         return redirect('/login')
 
-    jobs = Job.query.all()
+
+    recruiter_id = session.get("user_id")
+
+
+    jobs = Job.query.filter_by(
+        recruiter_id=recruiter_id
+    ).all()
+
 
     job_data = []
 
+
     for job in jobs:
-        q_count = Question.query.filter_by(job_id=job.id).count()
+
+        q_count = Question.query.filter_by(
+            job_id=job.id
+        ).count()
+
 
         job_data.append({
             "job": job,
             "q_count": q_count
         })
 
-    return render_template("recruiter_dashboard.html", job_data=job_data)
+
+    return render_template(
+        "recruiter_dashboard.html",
+        job_data=job_data
+    )
 
 @app.route("/job_applicants/<int:job_id>")
 def job_applicants(job_id):
@@ -470,6 +496,7 @@ def my_candidate_profile():
 
     user = User.query.get_or_404(session["user_id"])
 
+    # Get job_id from URL when opening profile
     job_id = request.args.get("job_id")
 
     if request.method == "POST":
@@ -477,46 +504,140 @@ def my_candidate_profile():
         # Get job_id from hidden form field
         job_id = request.form.get("job_id")
 
-        resume = request.files.get("resume")
+        # -----------------------------
+        # SAVE PERSONAL INFORMATION
+        # -----------------------------
 
-        if resume and resume.filename != "":
+        user.name = request.form.get("name", "")
+        user.phone = request.form.get("phone", "")
+        user.dob = request.form.get("dob", "")
+        user.gender = request.form.get("gender", "")
 
-            filename = secure_filename(resume.filename)
+        # -----------------------------
+        # SAVE ADDRESS
+        # -----------------------------
+
+        user.address = request.form.get("address", "")
+        user.city = request.form.get("city", "")
+        user.state = request.form.get("state", "")
+        user.country = request.form.get("country", "")
+
+        # -----------------------------
+        # SAVE EDUCATION
+        # -----------------------------
+
+        user.qualification = request.form.get("qualification", "")
+        user.college = request.form.get("college", "")
+
+        # -----------------------------
+        # SAVE SKILLS & EXPERIENCE
+        # -----------------------------
+
+        user.skills = request.form.get("skills", "")
+        user.experience = request.form.get("experience", "")
+
+        # -----------------------------
+        # SAVE PROFESSIONAL LINKS
+        # -----------------------------
+
+        user.linkedin = request.form.get("linkedin", "")
+        user.github = request.form.get("github", "")
+        user.portfolio = request.form.get("portfolio", "")
+
+        # -----------------------------
+        # SAVE ABOUT
+        # -----------------------------
+
+        user.about = request.form.get("about", "")
+
+        # -----------------------------
+        # RESUME UPLOAD
+        # -----------------------------
+
+        resume_file = request.files.get("resume")
+
+        if resume_file and resume_file.filename != "":
+
+            filename = secure_filename(resume_file.filename)
+
+            # Check PDF
+            if not filename.lower().endswith(".pdf"):
+                flash(
+                    "Please upload your resume only in PDF format.",
+                    "danger"
+                )
+
+                return redirect(
+                    url_for(
+                        "my_candidate_profile",
+                        job_id=job_id
+                    )
+                )
+
+            # Create upload directory
+            os.makedirs(
+                app.config["UPLOAD_FOLDER"],
+                exist_ok=True
+            )
 
             filepath = os.path.join(
-                "static",
-                "uploads",
+                app.config["UPLOAD_FOLDER"],
                 filename
             )
 
-            resume.save(filepath)
+            # Save resume
+            resume_file.save(filepath)
 
+            # Store filename in database
             user.resume = filename
 
-            # Find the application for THIS job
-            application = Application.query.filter_by(
-                user_id=user.id,
-                job_id=job_id
-            ).first()
+            # -----------------------------
+            # FIND APPLICATION
+            # -----------------------------
+
+            application = None
+
+            if job_id and str(job_id).isdigit():
+
+                application = Application.query.filter_by(
+                    user_id=user.id,
+                    job_id=int(job_id)
+                ).first()
+
+            # -----------------------------
+            # ATS CALCULATION
+            # -----------------------------
 
             if application:
 
-                job = Job.query.get(job_id)
+                job = Job.query.get(application.job_id)
 
                 if job and job.skills_required:
 
-                    # Calculate ATS
                     score = calculate_ats(
                         filepath,
                         job.skills_required
                     )
 
-                    # SAVE ATS SCORE
                     application.ats_score = score
 
-            db.session.commit()
+                application.status = "Profile Submitted"
 
-        return redirect(url_for("candidate_dashboard"))
+        # Save all profile information
+        db.session.commit()
+
+        flash(
+            "Profile saved successfully!",
+            "success"
+        )
+
+        return redirect(
+            url_for("candidate_dashboard")
+        )
+
+    # -----------------------------
+    # GET REQUEST
+    # -----------------------------
 
     return render_template(
         "candidate_profile.html",
@@ -681,6 +802,26 @@ def delete_job(job_id):
 
     return redirect(url_for("recruiter_dashboard"))
 
+@app.route('/candidate_notifications')
+def candidate_notifications():
+
+    if session.get("role") != "Candidate":
+        return redirect("/login")
+
+
+    user_id = session.get("user_id")
+
+
+    applications = Application.query.filter_by(
+        user_id=user_id
+    ).all()
+
+
+    return render_template(
+        "candidate_notifications.html",
+        applications=applications
+    )
+
 # ---------------- POST JOB ----------------
 @app.route('/post_job/<sector>', methods=['GET', 'POST'])
 def post_job(sector):
@@ -723,6 +864,7 @@ def post_job(sector):
             salary=salary,
             require_profile=require_profile,
             image=filename,
+            recruiter_id=session.get("user_id"),
             sector=sector,
             has_test=True if has_test == "Yes" else False,
             time_limit=int(time_limit),
@@ -853,7 +995,7 @@ def apply(job_id):
 
     # If no test and recruiter requires profile
     if job.require_profile:
-        return redirect(url_for('my_candidate_profile', user_id=session['user_id']))
+        return redirect(url_for('my_candidate_profile', job_id=job.id))
 
     # If no test and no profile required
     return redirect(url_for('candidate_dashboard'))
@@ -965,6 +1107,524 @@ def submit_test(job_id):
         qualified=qualified,
         job=job
     )
+
+# ============================================================
+#              JOB RECOMMENDATION SYSTEM
+# ============================================================
+
+# ---------------- JOB SEARCH ----------------
+@app.route('/job_search')
+def job_search():
+
+    if session.get('role') != 'Candidate':
+        return redirect('/login')
+
+    search_query = request.args.get('q', '').strip()
+    sector = request.args.get('sector', '').strip()
+
+    query = Job.query
+
+    # Search by title, skills or description
+    if search_query:
+        search_pattern = f"%{search_query}%"
+
+        query = query.filter(
+            db.or_(
+                Job.title.ilike(search_pattern),
+                Job.skills_required.ilike(search_pattern),
+                Job.description.ilike(search_pattern)
+            )
+        )
+
+    # Filter by sector
+    if sector:
+        query = query.filter(Job.sector == sector)
+
+    jobs = query.all()
+
+    return render_template(
+        'job_search.html',
+        jobs=jobs,
+        search_query=search_query,
+        sector=sector
+    )
+
+# ============================================================
+#              AI JOB RECOMMENDATION SYSTEM
+# ============================================================
+
+# ------------------------------------------------------------
+# UPLOAD RESUME FOR JOB RECOMMENDATIONS
+# ------------------------------------------------------------
+
+@app.route('/upload_recommendation_resume', methods=['POST'])
+def upload_recommendation_resume():
+
+    if session.get('role') != 'Candidate':
+        return redirect('/login')
+
+    user = User.query.get_or_404(
+        session['user_id']
+    )
+
+    resume_file = request.files.get(
+        'recommendation_resume'
+    )
+
+    # Check whether file was selected
+    if not resume_file or resume_file.filename == "":
+        flash(
+            "Please select a resume PDF.",
+            "warning"
+        )
+
+        return redirect(
+            url_for('candidate_dashboard')
+        )
+
+    # Secure filename
+    filename = secure_filename(
+        resume_file.filename
+    )
+
+    # Only PDF allowed
+    if not filename.lower().endswith('.pdf'):
+
+        flash(
+            "Please upload your resume only in PDF format.",
+            "danger"
+        )
+
+        return redirect(
+            url_for('candidate_dashboard')
+        )
+
+    # Create upload directory
+    os.makedirs(
+        app.config['UPLOAD_FOLDER'],
+        exist_ok=True
+    )
+
+    filepath = os.path.join(
+        app.config['UPLOAD_FOLDER'],
+        filename
+    )
+
+    # Save resume
+    resume_file.save(filepath)
+
+    # Save filename to candidate account
+    user.resume = filename
+
+    db.session.commit()
+
+    # Go to recommendations
+    return redirect(
+        url_for('recommended_jobs')
+    )
+
+
+# ------------------------------------------------------------
+# RECOMMENDED JOBS
+# ------------------------------------------------------------
+
+@app.route('/recommended_jobs')
+def recommended_jobs():
+
+    if session.get('role') != 'Candidate':
+        return redirect('/login')
+
+    user = User.query.get_or_404(
+        session['user_id']
+    )
+
+    # --------------------------------------------------------
+    # CHECK RESUME
+    # --------------------------------------------------------
+
+    if not user.resume:
+
+        flash(
+            "Please upload your resume before viewing job recommendations.",
+            "warning"
+        )
+
+        return redirect(
+            url_for('my_candidate_profile')
+        )
+
+    resume_path = os.path.join(
+        app.config['UPLOAD_FOLDER'],
+        user.resume
+    )
+
+    if not os.path.exists(resume_path):
+
+        flash(
+            "Your resume file could not be found. Please upload it again.",
+            "danger"
+        )
+
+        return redirect(
+            url_for('my_candidate_profile')
+        )
+
+    # --------------------------------------------------------
+    # EXTRACT RESUME TEXT
+    # --------------------------------------------------------
+
+    resume_text = extract_resume_text(
+        resume_path
+    )
+
+    if not resume_text:
+
+        flash(
+            "Could not extract text from your resume PDF.",
+            "danger"
+        )
+
+        return redirect(
+            url_for('my_candidate_profile')
+        )
+
+    # --------------------------------------------------------
+    # EXTRACT CANDIDATE SKILLS
+    # --------------------------------------------------------
+
+    candidate_skills = extract_candidate_skills(
+        resume_text
+    )
+
+    # --------------------------------------------------------
+    # COLLECT JOBS FROM ALL SOURCES
+    # --------------------------------------------------------
+
+    resume_data = {
+        "text": resume_text,
+        "skills": candidate_skills
+    }
+
+    jobs = collect_jobs(
+        resume_data=resume_data,
+        location="",
+        limit=50,
+        Job=Job
+    )
+
+    match_results = []
+    
+    # --------------------------------------------------------
+    # MATCH CANDIDATE WITH EVERY JOB
+    # --------------------------------------------------------
+
+    for job in jobs:
+
+
+        job_data = {
+
+            "title": job.get(
+                "title",
+                ""
+            ),
+
+            "description": job.get(
+                "description",
+                ""
+            ),
+
+            "skills": job.get(
+                "skills",
+                []
+            )
+        }
+
+
+
+        candidate = {
+
+            "text": resume_text,
+
+            "skills": candidate_skills
+
+        }
+
+
+
+        match_data = calculate_job_match(
+
+            candidate_skills,
+
+            job_data["skills"],
+
+            candidate_text=resume_text,
+
+            job_description=job_data["description"]
+
+        )
+
+
+
+        result = {
+
+            "job": job,
+
+            "match_score": match_data["score"],
+
+            "text_similarity": match_data["text_similarity"],
+
+            "skill_score": match_data["skill_score"],
+
+            "matched_skills": match_data["matched_skills"],
+
+            "missing_skills": match_data["missing_skills"]
+
+        }
+
+
+
+        explanation = explain_job_match(
+            result
+        )
+
+
+        result["explanation"] = explanation
+
+
+        match_results.append(
+            result
+        )
+
+    # --------------------------------------------------------
+    # RANK JOBS
+    # --------------------------------------------------------
+
+    ranked_jobs = rank_jobs(
+        match_results
+    )
+
+    return render_template(
+        "recommended_jobs.html",
+        recommendations=ranked_jobs,
+        candidate_skills=candidate_skills,
+        candidate=user
+    )
+
+
+# ------------------------------------------------------------
+# JOB DETAILS
+# ------------------------------------------------------------
+
+@app.route('/job_details/<int:job_id>')
+def job_details(job_id):
+
+    if session.get('role') != 'Candidate':
+        return redirect('/login')
+
+    job = Job.query.get_or_404(job_id)
+
+    user = User.query.get_or_404(
+        session['user_id']
+    )
+
+    match_data = None
+    explanation = None
+    candidate_skills = []
+
+    # --------------------------------------------------------
+    # CHECK RESUME
+    # --------------------------------------------------------
+
+    if user.resume:
+
+        resume_path = os.path.join(
+            app.config['UPLOAD_FOLDER'],
+            user.resume
+        )
+
+        if os.path.exists(resume_path):
+
+            # Extract resume
+            resume_text = extract_resume_text(
+                resume_path
+            )
+
+            # Extract skills
+            candidate_skills = extract_candidate_skills(
+                resume_text
+            )
+
+            # ------------------------------------------------
+            # CALCULATE MATCH
+            # ------------------------------------------------
+
+            match_data = calculate_job_match(
+                candidate_skills,
+                [
+                    skill.strip()
+                    for skill in job.skills_required.split(",")
+                    if skill.strip()
+                ],
+                candidate_text=resume_text,
+                job_description=job.description or ""
+            )
+
+            # ------------------------------------------------
+            # PREPARE EXPLANATION DATA
+            # ------------------------------------------------
+
+            explanation_input = {
+                "match_score": match_data["score"],
+                "text_similarity": match_data[
+                    "text_similarity"
+                ],
+                "skill_score": match_data[
+                    "skill_score"
+                ],
+                "matched_skills": match_data[
+                    "matched_skills"
+                ],
+                "missing_skills": match_data[
+                    "missing_skills"
+                ]
+            }
+
+            explanation = explain_job_match(
+                explanation_input
+            )
+
+    return render_template(
+        "job_details.html",
+        job=job,
+        match_data=match_data,
+        explanation=explanation,
+        candidate_skills=candidate_skills
+    )
+
+
+# ------------------------------------------------------------
+# JOB MATCH
+# ------------------------------------------------------------
+
+@app.route('/job_match/<int:job_id>')
+def job_match(job_id):
+
+    if session.get('role') != 'Candidate':
+        return redirect('/login')
+
+    job = Job.query.get_or_404(
+        job_id
+    )
+
+    user = User.query.get_or_404(
+        session['user_id']
+    )
+
+    # --------------------------------------------------------
+    # CHECK RESUME
+    # --------------------------------------------------------
+
+    if not user.resume:
+
+        flash(
+            "Please upload your resume first.",
+            "warning"
+        )
+
+        return redirect(
+            url_for('my_candidate_profile')
+        )
+
+    resume_path = os.path.join(
+        app.config['UPLOAD_FOLDER'],
+        user.resume
+    )
+
+    if not os.path.exists(resume_path):
+
+        flash(
+            "Resume file not found. Please upload it again.",
+            "danger"
+        )
+
+        return redirect(
+            url_for('my_candidate_profile')
+        )
+
+    # --------------------------------------------------------
+    # EXTRACT RESUME
+    # --------------------------------------------------------
+
+    resume_text = extract_resume_text(
+        resume_path
+    )
+
+    if not resume_text:
+
+        flash(
+            "Could not extract text from your resume.",
+            "danger"
+        )
+
+        return redirect(
+            url_for('my_candidate_profile')
+        )
+
+    candidate_skills = extract_candidate_skills(
+        resume_text
+    )
+
+    # --------------------------------------------------------
+    # CALCULATE MATCH
+    # --------------------------------------------------------
+
+    match_data = calculate_job_match(
+        candidate_skills,
+        [
+            skill.strip()
+            for skill in job.skills_required.split(",")
+            if skill.strip()
+        ],
+        candidate_text=resume_text,
+        job_description=job.description or ""
+    )
+
+    # --------------------------------------------------------
+    # PREPARE EXPLANATION
+    # --------------------------------------------------------
+
+    explanation_input = {
+        "match_score": match_data["score"],
+        "text_similarity": match_data[
+            "text_similarity"
+        ],
+        "skill_score": match_data[
+            "skill_score"
+        ],
+        "matched_skills": match_data[
+            "matched_skills"
+        ],
+        "missing_skills": match_data[
+            "missing_skills"
+        ]
+    }
+
+    explanation = explain_job_match(
+        explanation_input
+    )
+
+    return render_template(
+        "job_match.html",
+        job=job,
+        candidate_skills=candidate_skills,
+        match_data=match_data,
+        explanation=explanation,
+
+        match_score=match_data["score"],
+        matched_skills=match_data["matched_skills"],
+        missing_skills=match_data["missing_skills"]
+    )
+
 # ---------------- RUN ----------------
 if __name__ == '__main__':
     with app.app_context():
